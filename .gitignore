@@ -1,0 +1,40 @@
+# ── Game binaries (too large / copyrighted) ──────────────────────────────────
+GameAssembly.dll
+UnityPlayer.dll
+baselib.dll
+
+# ── IDA Pro databases ─────────────────────────────────────────────────────────
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+
+# ── Raw metadata files (encrypted / decrypted game data, 25 MB each) ─────────
+global-metadata.dat
+global-metadata-decrypted.dat
+
+# ── Dump output ───────────────────────────────────────────────────────────────
+# dump.cs is 62 MB — too large for GitHub without LFS
+dump_output/dump.cs
+# script_output / IDA logs
+dump_err.txt
+dump_out.txt
+
+# ── Il2CppDumper build artifacts ──────────────────────────────────────────────
+Il2CppDumper/**/bin/
+Il2CppDumper/**/obj/
+Il2CppDumper/**/*.user
+Il2CppDumper/**/.vs/
+
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+
+# ── OS / Editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.cursor/
