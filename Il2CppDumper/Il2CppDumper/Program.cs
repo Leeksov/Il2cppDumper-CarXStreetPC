@@ -38,13 +38,19 @@ namespace Il2CppDumper
                     if (File.Exists(arg))
                     {
                         var file = File.ReadAllBytes(arg);
-                        if (BitConverter.ToUInt32(file, 0) == 0xFAB11BAF)
+                        var magic = BitConverter.ToUInt32(file, 0);
+                        if (magic == 0xFAB11BAF)
                         {
                             metadataPath = arg;
                         }
-                        else
+                        else if (magic == 0x905A4D || magic == 0x464C457F || magic == 0xCAFEBABE || magic == 0xBEBAFECA)
                         {
                             il2cppPath = arg;
+                        }
+                        else
+                        {
+                            // Likely encrypted metadata (no standard magic)
+                            metadataPath = arg;
                         }
                     }
                     else if (Directory.Exists(arg))
@@ -120,6 +126,11 @@ namespace Il2CppDumper
         {
             Console.WriteLine("Initializing metadata...");
             var metadataBytes = File.ReadAllBytes(metadataPath);
+            if (BitConverter.ToUInt32(metadataBytes, 0) != 0xFAB11BAF)
+            {
+                var il2cppBinaryBytes = File.ReadAllBytes(il2cppPath);
+                metadataBytes = CarX.CarXDecryptor.TryDecrypt(metadataBytes, il2cppBinaryBytes);
+            }
             metadata = new Metadata(new MemoryStream(metadataBytes));
             Console.WriteLine($"Metadata Version: {metadata.Version}");
 
@@ -228,12 +239,24 @@ namespace Il2CppDumper
                 }
                 if (!flag)
                 {
-                    Console.WriteLine("ERROR: Can't use auto mode to process file, try manual mode.");
-                    Console.Write("Input CodeRegistration: ");
-                    var codeRegistration = Convert.ToUInt64(Console.ReadLine(), 16);
-                    Console.Write("Input MetadataRegistration: ");
-                    var metadataRegistration = Convert.ToUInt64(Console.ReadLine(), 16);
-                    il2Cpp.Init(codeRegistration, metadataRegistration);
+                    // Try CarX auto-detection of registrations
+                    var (autoCode, autoMeta) = CarX.CarXParamExtractor.FindRegistrations(il2cppBytes);
+                    if (autoCode != 0 && autoMeta != 0)
+                    {
+                        Console.WriteLine($"[CarX] Auto-detected registrations:");
+                        Console.WriteLine($"  CodeRegistration     : {autoCode:X}");
+                        Console.WriteLine($"  MetadataRegistration : {autoMeta:X}");
+                        il2Cpp.Init(autoCode, autoMeta);
+                    }
+                    else
+                    {
+                        Console.WriteLine("ERROR: Can't use auto mode to process file, try manual mode.");
+                        Console.Write("Input CodeRegistration: ");
+                        var codeRegistration = Convert.ToUInt64(Console.ReadLine(), 16);
+                        Console.Write("Input MetadataRegistration: ");
+                        var metadataRegistration = Convert.ToUInt64(Console.ReadLine(), 16);
+                        il2Cpp.Init(codeRegistration, metadataRegistration);
+                    }
                 }
                 if (il2Cpp.Version >= 27 && il2Cpp.IsDumped)
                 {

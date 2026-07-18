@@ -91,14 +91,21 @@ namespace Il2CppDumper
                         string str = string.Empty;
                         Il2CppTypeDefinition typeDef;
                         Il2CppGenericClass genericClass = null;
-                        if (il2CppType.type == Il2CppTypeEnum.IL2CPP_TYPE_GENERICINST)
+                        try
                         {
-                            genericClass = il2Cpp.MapVATR<Il2CppGenericClass>(il2CppType.data.generic_class);
-                            typeDef = GetGenericClassTypeDefinition(genericClass);
+                            if (il2CppType.type == Il2CppTypeEnum.IL2CPP_TYPE_GENERICINST)
+                            {
+                                genericClass = il2Cpp.MapVATR<Il2CppGenericClass>(il2CppType.data.generic_class);
+                                typeDef = GetGenericClassTypeDefinition(genericClass);
+                            }
+                            else
+                            {
+                                typeDef = GetTypeDefinitionFromIl2CppType(il2CppType);
+                            }
                         }
-                        else
+                        catch
                         {
-                            typeDef = GetTypeDefinitionFromIl2CppType(il2CppType);
+                            return $"__GenericType_{il2CppType.data.klassIndex:X}";
                         }
                         if (typeDef.declaringTypeIndex != -1 && typeDef.declaringTypeIndex < il2Cpp.types.Length)
                         {
