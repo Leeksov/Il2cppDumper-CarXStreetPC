@@ -2,7 +2,7 @@
 
 [![Build status](https://ci.appveyor.com/api/projects/status/anhqw33vcpmp8ofa?svg=true)](https://ci.appveyor.com/project/Perfare/il2cppdumper/branch/master/artifacts)
 
-中文说明请戳[这里](README.zh-CN.md)
+An additional English guide is available [here](README.additional.md).
 
 Unity il2cpp reverse engineer
 
@@ -99,7 +99,7 @@ Available options:
 
 ## Common errors
 
-#### `ERROR: Metadata file supplied is not valid metadata file.`  
+#### `ERROR: Metadata file supplied is not valid metadata file.`
 
 Make sure you choose the correct file. Sometimes games may obfuscate this file for content protection purposes and so on. Deobfuscating of such files is beyond the scope of this program, so please **DO NOT** file an issue regarding to deobfuscating.
 

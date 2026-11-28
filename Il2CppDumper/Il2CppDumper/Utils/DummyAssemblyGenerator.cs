@@ -53,7 +53,7 @@ namespace Il2CppDumper
             var parameterDefinitionDic = new Dictionary<int, ParameterDefinition>();
             var eventDefinitionDic = new Dictionary<int, EventDefinition>();
 
-            //创建程序集，同时创建所有类
+            // Create the assembly and all classes.
             foreach (var imageDef in metadata.imageDefs)
             {
                 var imageName = metadata.GetStringFromIndex(imageDef.nameIndex);
@@ -79,7 +79,7 @@ namespace Il2CppDumper
                 resolver.Register(assemblyDefinition);
                 Assemblies.Add(assemblyDefinition);
                 var moduleDefinition = assemblyDefinition.MainModule;
-                moduleDefinition.Types.Clear();//清除自动创建的<Module>类
+                moduleDefinition.Types.Clear();// Remove the automatically created <Module> class.
                 var typeEnd = imageDef.typeStart + imageDef.typeCount;
                 for (var index = imageDef.typeStart; index < typeEnd; ++index)
                 {
@@ -112,7 +112,7 @@ namespace Il2CppDumper
                     }
                 }
             }
-            //提前处理
+            // Preliminary processing.
             foreach (var imageDef in metadata.imageDefs)
             {
                 var typeEnd = imageDef.typeStart + imageDef.typeCount;
@@ -158,7 +158,7 @@ namespace Il2CppDumper
                     }
                 }
             }
-            //处理field, method, property等等
+            // Process fields, methods, properties, and other members.
             foreach (var imageDef in metadata.imageDefs)
             {
                 var imageName = metadata.GetStringFromIndex(imageDef.nameIndex);
@@ -382,7 +382,7 @@ namespace Il2CppDumper
                     }
                 }
             }
-            //第三遍，添加CustomAttribute
+            // Third pass: add custom attributes.
             if (il2Cpp.Version > 20)
             {
                 foreach (var imageDef in metadata.imageDefs)

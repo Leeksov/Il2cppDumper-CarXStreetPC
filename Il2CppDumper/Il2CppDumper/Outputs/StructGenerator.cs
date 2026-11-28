@@ -42,7 +42,7 @@ namespace Il2CppDumper
         public void WriteScript(string outputDir)
         {
             var json = new ScriptJson();
-            // 生成唯一名称
+            // Generate unique names.
             for (var imageIndex = 0; imageIndex < metadata.imageDefs.Length; imageIndex++)
             {
                 var imageDef = metadata.imageDefs[imageIndex];
@@ -55,7 +55,7 @@ namespace Il2CppDumper
                     CreateStructNameDic(typeDef);
                 }
             }
-            // 生成后面处理泛型实例要用到的字典
+            // Build the dictionary used later for generic instances.
             foreach (var il2CppType in il2Cpp.types.Where(x => x.type == Il2CppTypeEnum.IL2CPP_TYPE_GENERICINST))
             {
                 var genericClass = il2Cpp.MapVATR<Il2CppGenericClass>(il2CppType.data.generic_class);
@@ -71,7 +71,7 @@ namespace Il2CppDumper
                 nameGenericClassDic[typeStructName] = il2CppType;
                 genericClassStructNameDic[il2CppType.data.generic_class] = typeStructName;
             }
-            // 处理函数
+            // Process functions.
             foreach (var imageDef in metadata.imageDefs)
             {
                 var imageName = metadata.GetStringFromIndex(imageDef.nameIndex);
@@ -136,7 +136,7 @@ namespace Il2CppDumper
                             scriptMethod.Signature = signature;
                             scriptMethod.TypeSignature = GetMethodTypeSignature(methodTypeSignature);
                         }
-                        //泛型实例函数
+                        // Generic instance function.
                         if (il2Cpp.methodDefinitionMethodSpecs.TryGetValue(i, out var methodSpecs))
                         {
                             foreach (var methodSpec in methodSpecs)
@@ -185,7 +185,7 @@ namespace Il2CppDumper
                                             }
                                             else
                                             {
-                                                //没有单独的泛型实例类
+                                                // No separate generic instance class.
                                                 thisType = ParseType(il2Cpp.types[typeDef.byvalTypeIndex]);
                                                 methodTypeSignature.Add(il2Cpp.types[typeDef.byvalTypeIndex].type);
                                             }
@@ -227,7 +227,7 @@ namespace Il2CppDumper
                     }
                 }
             }
-            //处理函数范围
+            // Process function ranges.
             List<ulong> orderedPointers;
             if (il2Cpp.Version >= 24.2)
             {
@@ -254,7 +254,7 @@ namespace Il2CppDumper
                 if (il2Cpp.unresolvedVirtualCallPointers != null)
                     orderedPointers.AddRange(il2Cpp.unresolvedVirtualCallPointers);
             }
-            //TODO interopData内也包含函数
+            // TODO: interopData also contains functions.
             orderedPointers = orderedPointers.Distinct().OrderBy(x => x).ToList();
             orderedPointers.Remove(0);
             json.Addresses = new ulong[orderedPointers.Count];
@@ -262,7 +262,7 @@ namespace Il2CppDumper
             {
                 json.Addresses[i] = il2Cpp.GetRVA(orderedPointers[i]);
             }
-            // 处理MetadataUsage
+            // Process MetadataUsage.
             if (il2Cpp.Version >= 27)
             {
                 var sectionHelper = executor.GetSectionHelper();
@@ -366,7 +366,7 @@ namespace Il2CppDumper
                     AddMetadataUsageMethodRef(json, i.Value, il2Cpp.metadataUsages[i.Key]);
                 }
             }
-            //输出单独的StringLiteral
+            // Output individual StringLiteral values.
             var stringLiterals = json.ScriptString.Select(x => new
             {
                 value = x.Value,
@@ -374,7 +374,7 @@ namespace Il2CppDumper
             }).ToArray();
             var jsonOptions = new JsonSerializerOptions() { WriteIndented = true, IncludeFields = true };
             File.WriteAllText(outputDir + "stringliteral.json", JsonSerializer.Serialize(stringLiterals, jsonOptions), new UTF8Encoding(false));
-            //写入文件
+            // Write the file.
             File.WriteAllText(outputDir + "script.json", JsonSerializer.Serialize(json, jsonOptions));
             //il2cpp.h
             for (int i = 0; i < genericClassList.Count; i++)
